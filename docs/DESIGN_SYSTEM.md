@@ -54,7 +54,7 @@ Start in light mode. Replace the palette dictionary on theme change. Resolve col
 - Show the six-dot grip on row hover. A green line represents a sibling insertion. A green outline and tint represent a drop inside the target. Escape cancels dragging.
 - Keep the magnifier, theme switch and list menu aligned with the notebook. Search, Completed and Trash temporarily replace the document. Use secondary type for context, focus-colored text for matches and the selection brush for highlighting.
 - Show an Undo notice for five seconds after ordinary deletion. Dismiss it when another edit begins. A save failure takes precedence and keeps Retry visible until recovery.
-- See the [current WPF captures](../README.md) and [keyboard guide](../README.md#keyboard-shortcuts).
+- See the [current WPF captures](../README.md) and [keyboard guide](USER_GUIDE.md#keyboard-shortcuts).
 
 ## Phase 03 · Settings and task reminders
 

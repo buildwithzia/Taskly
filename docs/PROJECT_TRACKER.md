@@ -4,7 +4,7 @@
 
 ## Phase 03 verification
 
-The single-file EXE, self-contained folder and framework-dependent builds are in [artifacts/release](../artifacts/release). All three passed two temporary-profile launches, SQLite, transfer, restart and shutdown checks. The previous release is retained separately. All 484 entries in the local checksum manifest were rechecked.
+The [publish script](../scripts/publish.ps1) creates the single-file EXE, self-contained folder and framework-dependent builds in the local `artifacts/release` directory. All three passed two temporary-profile launches, SQLite, transfer, restart and shutdown checks. The previous release is retained separately. All 484 entries in the local checksum manifest were rechecked.
 
 | Check | Observed result |
 | --- | --- |
@@ -14,6 +14,7 @@ The single-file EXE, self-contained folder and framework-dependent builds are in
 | Scale | 10 checks passed through 50,000 tasks. [Performance report](PERFORMANCE_REPORT.md) |
 | Published single-file EXE | A unique value under the actual user Run key was written, read back with quoted path and startup flag, and removed. The second launch used the startup flag and persisted tray and minimized preferences. |
 | Windows notifications | Windows history contained one silent overdue toast with all action payloads. Programmatic action handlers snoozed, rejected a stale command and completed a task. |
+| Installer | The per-user installation matched the published EXE. Windows registered the Start Menu entry, desktop shortcut and uninstaller. The installed copy passed a temporary-profile launch test. |
 | Tray | The test invoked Open Taskly, closed to the tray and invoked Exit. The process exited successfully. A separate second-instance activation test also passed. |
 
 Physical clicks on Windows notification buttons, sound, a real sign-in, suspend/resume and clean-machine installation remain unverified. File replacement and restore are tested at the storage layer. Native file-picker interaction remains manual. The settings screenshot uses an isolated test profile with startup registration disabled.

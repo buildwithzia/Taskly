@@ -55,6 +55,7 @@ internal static partial class Program
                 {
                     await Exercise(store);
                     await LargeWindow();
+                    await CaptureReadme();
                 }
                 source.Flush();
                 Assert(trace.ToString().Length == 0, "WPF binding diagnostics " + trace);
@@ -339,6 +340,44 @@ internal static partial class Program
         window.Close();
         await closed.Task.WaitAsync(TimeSpan.FromSeconds(6));
         Assert(store.Load().Entries.Any(x => x.Text == "Closing edit"), "window close flushes pending text");
+    }
+
+    // Keep the public screenshots reproducible and independent of anyone's real lists.
+    private static async Task CaptureReadme()
+    {
+        var store = new TaskStore(Path.Combine(Root, "preview.db"));
+        saves = new(store);
+        document = new(store.Load(), saves);
+        document.Finish(document.Current, "Inbox");
+        var trip = document.AddList("Weekend in the hills");
+        document.AddList("Reading list");
+        document.AddList("Home projects");
+        document.Switch(trip);
+        document.Preferences(document.Settings with { Sidebar = true, Width = 1050, Height = 858 });
+
+        var before = Add<Category>(document, "Before we leave");
+        document.Toggle(Add<TaskItem>(document, "Book the cabin", before));
+        var route = Add<TaskItem>(document, "Plan the hike", before);
+        foreach (var text in new[] { "Download the trail map", "Share the route with Sam" })
+            document.Move(Add<TaskItem>(document, text, before), route, Placement.Inside);
+        var weather = Add<TaskItem>(document, "Check the weather on Friday", before);
+        document.SetReminder(weather, new Reminder(DateTime.UtcNow.AddDays(3), Frequency.Once));
+        var pack = Add<Category>(document, "Pack for the trail");
+        Add<TaskItem>(document, "Water bottles and snacks", pack);
+        Add<TaskItem>(document, "Rain jackets", pack);
+        Add<TaskItem>(document, "Camera and spare battery", pack);
+
+        window = new MainWindow(document, saves);
+        window.Show();
+        await Wait();
+        window.Document.Focus();
+        await Capture("taskly-light");
+        Click(Visuals<Button>(window.Document).Single(b => b.ToolTip?.ToString()?.StartsWith("Switch light") == true));
+        await Capture("taskly-dark");
+        var closed = new TaskCompletionSource();
+        window.Closed += (_, _) => closed.TrySetResult();
+        window.Close();
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(6));
     }
 
     private static async Task LargeWindow()

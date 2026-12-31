@@ -59,6 +59,7 @@ try {
             if ($archive.Entries.Count -ne $files.Count -or !$archive.GetEntry('Taskly.exe')) { throw 'Archive validation failed' }
         } finally { $archive.Dispose() }
     }
+    & (Join-Path $PSScriptRoot 'installer.ps1') -ReleaseDirectory $staging
     $sums=Get-ChildItem -LiteralPath $staging -Recurse -File | Sort-Object FullName | ForEach-Object {
         $relative=$_.FullName.Substring($staging.Length+1).Replace('\','/')
         $hash=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

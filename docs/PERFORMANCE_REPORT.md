@@ -19,4 +19,4 @@ Each fixture used one list. Times are milliseconds. Layout includes loading, pro
 
 All ten scale checks passed, including 80 editing cycles and binding diagnostics. Models remain resident in memory. The 50,000-task run reached 242.5 MiB working set. The original 80 MB working-set goal remains open.
 
-Run the [development commands](../README.md#development) for the scale suite. Use `./scripts/measure.ps1 -Exe ./artifacts/release/Taskly-1.1.0-win-x64/Taskly.exe -Idle 15 -Settle 6 -Activation -Verify` to repeat the idle sample.
+Run the [development commands](../CONTRIBUTING.md#test-a-change) for the scale suite. Use `./scripts/measure.ps1 -Exe ./artifacts/release/Taskly-1.1.0-win-x64/Taskly.exe -Idle 15 -Settle 6 -Activation -Verify` to repeat the idle sample.

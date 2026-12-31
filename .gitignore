@@ -13,3 +13,10 @@ artifacts/
 *.bak
 TestResults/
 *.publishsettings
+*_wpftmp.csproj
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+Taskly-*.json

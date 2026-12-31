@@ -2,6 +2,39 @@
 
 Type in the blank document and press Enter for the next task. Tab nests a task and Shift+Tab brings it back up. Open Lists with Ctrl+B. Select the gear at the bottom of Lists to open **Settings**. Changes save immediately. Close the page with Escape.
 
+## Install or move Taskly
+
+The [Windows build instructions](../README.md#install-taskly-in-windows) cover both the installer and the portable ZIP. The installer places Taskly in `%LOCALAPPDATA%\Programs\Taskly`. Open it from Start or the optional desktop shortcut. To remove the app, use **Windows Settings → Apps → Taskly → Uninstall**. Your lists and backups stay on the computer.
+
+If you use the portable ZIP, extract it first. Keep the EXE in a stable location if you enable startup. Moving between builds on the same account keeps your data. Before switching computers, [make a backup](BACKUP_AND_RECOVERY.md) and copy it to the new PC.
+
+## Working in the document
+
+- Click a title, heading or task to edit it. Click away to confirm. Blank drafts disappear. Checkboxes and text work independently.
+- Use the top-left toggle to open **Lists**. Right-click a list for rename, duplicate, reordering and deletion. Duplicates receive independent identifiers.
+- Select **Add heading** to start a section. Its right-click menu offers removing only the heading or moving the whole section to Trash. The chevron folds the section or subtree.
+- Drag the six-dot handle. Drop at a task edge to reorder, in its center to nest, on a heading to move into that section or on a sidebar list to move across lists. The notebook row targets the current list’s unheaded section. Right-click for move commands.
+- The top-right menu controls completed visibility. Completed tasks stay in place. Completing a parent leaves its children unchanged. Unfinished descendants remain accessible when completed tasks are hidden.
+- Use **Completed** to reopen a task. **Trash** supports restore and confirmed permanent deletion. Emptying Trash is always manual. Permanent removal clears undo history.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+N / Ctrl+Shift+N / Ctrl+Alt+N | New task / heading / list |
+| Ctrl+B | Show or hide lists |
+| Ctrl+F | Search this list. Select **All lists** to widen the search. Use arrows and Enter to navigate. |
+| Enter | Confirm a task and insert a sibling below it, or confirm a heading or title |
+| Shift+Enter | Insert a line break in a task |
+| Tab / Shift+Tab in task text | Indent under the preceding sibling / outdent |
+| Ctrl+Tab / Ctrl+Shift+Tab in an editor | Move focus forward / backward without changing nesting |
+| Alt+Up / Alt+Down | Reorder the focused task among siblings |
+| Ctrl+D | Duplicate the focused task and its children |
+| Delete | Move a task to Trash with its checkbox focused. In text, delete characters. |
+| Space | Toggle a focused checkbox |
+| Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z | Undo / redo. The search field keeps its own text history. |
+| Escape | Cancel editing or dragging, or dismiss a panel |
+
 ## Set a reminder
 
 1. Hover over an unfinished task and select the bell, or right-click the task and select **Set reminder**.

@@ -9,7 +9,7 @@
 
 ## Upgrade
 
-Use Windows 10 version 2004 or newer, or Windows 11 x64. Close any older Taskly process first. Keep the unsigned portable EXE in a stable location before enabling startup. The [release directory](../artifacts/release) includes single-file, folder and framework-dependent distributions plus SHA-256 checksums.
+Use Windows 10 version 2004 or newer, or Windows 11 x64. Close any older Taskly process first. Run `Taskly-Setup-1.1.0.exe` from the [local build](../README.md#install-taskly-in-windows) for a per-user installation with a Start Menu entry, optional desktop icon and Windows uninstall support. An existing Taskly startup command follows the installed copy. For portable use, keep the EXE in a stable location before enabling startup. The [packaging script](../scripts/publish.ps1) creates the unsigned installer, single-file, folder and framework-dependent distributions plus SHA-256 checksums.
 
 The first launch verifies a migration backup before upgrading an existing v1 or v2 database to schema 3. Schema 3 still accepts earlier backups and v2 JSON. Older applications cannot open an upgraded database. See [recovery](BACKUP_AND_RECOVERY.md).
 
