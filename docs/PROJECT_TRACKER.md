@@ -1,0 +1,54 @@
+# Taskly project tracker
+
+**Phase 02 complete · 31 December 2026**  
+Phase 03 has not started. The current build is framework-dependent.
+
+## Delivered
+
+- SQLite schema v2, a single local writer, transactional automatic saving, debounced text, explicit retry and shutdown protection. [Database guide](DATABASE.md)
+- Blank first launch with a focused input, unheaded tasks, editable lists, duplication, sidebar navigation, ordered headings and nested subtasks.
+- Native drag-and-drop with insertion or nesting cues, auto-scroll and context-menu or keyboard alternatives.
+- Completed visibility and history, highlighted cross-list search, 80-operation session undo/redo, recoverable Trash and confirmed permanent removal.
+- Saved theme, active list, sidebar, completed visibility, collapsed rows, placement and maximized state. [Shortcuts and development commands](../README.md)
+
+## Verification
+
+Windows 10 x64 build 19045 with SDK 10.0.405, Windows Desktop 10.0.16 and a 125% display. NuGet restore succeeded. Debug and Release each built with zero warnings and zero errors.
+
+| Suite | Result |
+| --- | --- |
+| Isolated business logic and database | 49 checks passed, including reopening, rapid edits, Escape after autosave, Unicode and long text, ordering, subtree moves, undo/redo, Trash, migration, invalid files, foreign keys, locks and retry |
+| WPF interaction and layout | 37 checks passed, including shortcuts, inline editing, visible recovery controls, closing with pending text, focus, narrow layout, real WPF captures and scrolling a 10,000-task document |
+| WPF diagnostics | No binding warnings, binding errors or unhandled exceptions observed in the final run |
+| Release launch | Three isolated launches opened responsive Taskly windows and exited with code 0 |
+
+The executable test project uses temporary databases. Sample tasks are compiled only into tests. UI checks invoke WPF controls, handlers and keyboard paths programmatically. They do not simulate the complete Windows input stack.
+
+## Measurements
+
+Release test on this PC with generated English task descriptions in one list. Times are single observations in milliseconds, including transaction commit for writes. Reopen includes SQLite load, validation and document projection. Search counts all matches in memory. It excludes screen painting.
+
+| Tasks | Insert | Reopen | Search | Toggle and flush |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 13 | 3 | <1 | 11 |
+| 1,000 | 28 | 10 | <1 | 11 |
+| 10,000 | 187 | 148 | 8 | 12 |
+
+At 10,000 tasks, the WPF test realized 18 editors at first layout. It reached the final task, recycled editors and switched lists successfully.
+
+Three Release launches with separate empty test databases took 1,195, 852 and 926 ms from process start to the first detected window handle. These are neither controlled cold-start nor first-paint timings. Working set at nine seconds ranged from 146.0 to 147.2 MiB. On the final run it was 146.6 MiB at 20 seconds. Process CPU time increased by 296.875 ms over seconds 4–9 and by 31.25 ms over seconds 15–20. The initial editor was focused.
+
+Phase 01 recorded 849 ms to a window handle, 153.6 MiB working set and 0 ms CPU over five seconds. The Phase 02 early idle sample is higher. Profile the focused editor and rendering in Phase 03. Memory remains above the original 80 MB target.
+
+## Visual comparison
+
+The client-area PNGs are WPF RenderTargetBitmap captures at 96 DPI from the running test window. They exclude native chrome. At the comparison width the Phase 01 and Phase 02 captures have the same sample line breaks, notebook, text alignment, checkbox spacing and section rhythm. New controls include navigation, search, list options and collapse affordances.
+
+[Phase 01 light](screenshots/light.png) · [Phase 01 dark](screenshots/dark.png) · [First launch](screenshots/phase02/first-launch.png) · [Light](screenshots/phase02/light.png) · [Dark](screenshots/phase02/dark.png) · [Sidebar](screenshots/phase02/sidebar.png) · [Nested](screenshots/phase02/nested.png) · [Search](screenshots/phase02/search.png) · [Completed](screenshots/phase02/completed.png) · [Trash](screenshots/phase02/trash.png)
+
+## Remaining checks and Phase 03
+
+- Validate actual pointer dragging, near-edge scrolling, drop cues, Escape during a native drag, physical shortcuts, IME composition, screen readers, reduced motion and multi-monitor disconnection. Move logic and keyboard handler checks passed. Real device coverage remains open.
+- Search and data models are resident in memory. Only document visuals are virtualized. Profile larger, deeply nested and multilingual workloads.
+- Test cold startup, idle CPU and private memory, additional DPI settings and 2560 × 1440 hardware. Phase 01 covered 1366 × 768 and 1920 × 1080 windows at 125%.
+- Automatic backups, JSON import/export, production hardening and self-contained portable distribution remain scheduled for Phase 03.

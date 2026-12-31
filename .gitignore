@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.log
+artifacts/
+*.db
+*.db-*
+*.db.lock
+*.db.changed
+*.partial
+*.bak
+TestResults/
+*.publishsettings
