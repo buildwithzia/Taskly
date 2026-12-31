@@ -128,7 +128,7 @@ public sealed partial class TaskStore
     {
         using var stream = File.OpenRead(file);
         var package = JsonSerializer.Deserialize<Package>(stream, Format);
-        if (package is not { FormatVersion: 1, SchemaVersion: SchemaVersion, Data: not null })
+        if (package is not { FormatVersion: 1, SchemaVersion: >= 2 and <= SchemaVersion, Data: not null })
             throw new InvalidDataException("Unsupported export.");
         Validate(package.Data.Entries, package.Data.Settings);
         return package.Data;
@@ -194,6 +194,8 @@ public sealed partial class TaskStore
                 (row.Completed == null || row.Completed.Value.Kind == DateTimeKind.Utc) &&
                 (row.Deleted == null || row.Deleted.Value.Kind == DateTimeKind.Utc) &&
                 row.Order is > long.MinValue / 2 and < long.MaxValue / 2);
+            if (row.Reminder != null)
+                Require(row.Kind == Kind.Task && row.Completed == null && row.Deleted == null && row.Reminder.Valid);
             if (row.Inbox) Require(row.Kind == Kind.Heading && row.ListId.HasValue && row.Deleted == null &&
                 !row.Collapsed && inboxes.Add(row.ListId.Value));
         }

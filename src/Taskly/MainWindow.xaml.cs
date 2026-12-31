@@ -155,7 +155,15 @@ public partial class MainWindow : Window
         if (_allowClose) return;
         args.Cancel = true;
         if (_closing || _transferring) return;
+        if (!_exiting && _tray != null && _save.Error == null)
+        {
+            LeaveEditor();
+            SavePlacement();
+            Hide();
+            return;
+        }
         _closing = true;
+        _alarm.Stop();
         Finish();
         SavePlacement();
         IsEnabled = false;
@@ -167,8 +175,10 @@ public partial class MainWindow : Window
         }
         else
         {
-            _closing = false;
+            _closing = _exiting = false;
             IsEnabled = true;
+            OpenTaskly();
+            Arm();
             SaveError();
             MessageBox.Show(this, "Some changes could not be saved. Taskly will stay open. Check disk space and database access, then choose Retry.",
                 "Unsaved changes", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -213,6 +223,7 @@ public partial class MainWindow : Window
             var saved = await _save.FlushAsync(true);
             NoticeAction.IsEnabled = true;
             if (!saved) { SaveError(); return; }
+            Arm();
         }
         Notice.Visibility = Visibility.Collapsed;
     }

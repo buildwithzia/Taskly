@@ -56,6 +56,14 @@ public partial class MainWindow
         PanelTitle.Text = mode.ToString();
         SearchBar.Visibility = mode == PanelMode.Search ? Visibility.Visible : Visibility.Collapsed;
         EmptyTrash.Visibility = mode == PanelMode.Trash ? Visibility.Visible : Visibility.Collapsed;
+        PreferencesHost.Visibility = mode == PanelMode.Settings ? Visibility.Visible : Visibility.Collapsed;
+        ResultsPanel.Visibility = mode == PanelMode.Settings ? Visibility.Collapsed : Visibility.Visible;
+        if (mode == PanelMode.Settings)
+        {
+            Results.ItemsSource = null;
+            ShowSettings();
+            return;
+        }
         RefreshResults();
         if (mode == PanelMode.Search) { Query.Focus(); Query.SelectAll(); }
         else Results.Focus();
@@ -68,7 +76,7 @@ public partial class MainWindow
 
     private void RefreshResults()
     {
-        if (_mode == PanelMode.None) return;
+        if (_mode is PanelMode.None or PanelMode.Settings) return;
         var query = _mode == PanelMode.Search ? Query.Text.Trim() : "";
         var results = _document.Results(_mode, query, AllLists.IsChecked == true).ToList();
         Results.ItemsSource = results;
@@ -213,6 +221,7 @@ public partial class MainWindow
             });
         if (item is TaskItem task)
         {
+            if (!task.IsComplete) Add(task.Scheduled ? "Edit reminder…" : "Set reminder…", () => Schedule(task));
             Add("Add task below", () => NewTask(_document.CategoryOf(task), task));
             Add("Indent", () => _document.Nudge(item, 1, true));
             Add("Outdent", () => _document.Nudge(item, -1, true)).IsEnabled = item.Value.ParentId != null;
@@ -264,6 +273,7 @@ public partial class MainWindow
             else if (modifiers == (ctrl | shift)) AddCategory(this, new());
             else NewTask(_document.ActiveCategory);
         }
+        else if (_mode == PanelMode.Settings) e.Handled = false;
         else if (key == Key.Enter && _mode != PanelMode.None && e.OriginalSource is not ButtonBase)
         {
             if (Results.SelectedItem is Result result && _mode != PanelMode.Trash) Go(result.Item);

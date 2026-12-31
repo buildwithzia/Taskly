@@ -1,0 +1,39 @@
+<Window x:Class="Taskly.Controls.ReminderDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Task reminder" WindowStartupLocation="CenterOwner" Width="370"
+        SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        FontFamily="{StaticResource Typeface}" FontSize="14"
+        Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}">
+    <StackPanel Margin="24,20">
+        <TextBlock x:Name="TaskName" TextTrimming="CharacterEllipsis" FontSize="17" FontWeight="SemiBold"/>
+        <Grid Margin="0,20,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="104"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,16,0">
+                <TextBlock Text="Date" Margin="0,0,0,6" Foreground="{DynamicResource Secondary}"/>
+                <DatePicker x:Name="Day" AutomationProperties.Name="Reminder date" Height="30"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Time (24h)" Margin="0,0,0,6" Foreground="{DynamicResource Secondary}"/>
+                <TextBox x:Name="Clock" AutomationProperties.Name="Reminder time" Height="30" MaxLength="5"
+                         Padding="6,3" VerticalContentAlignment="Center" Background="{DynamicResource Hover}"
+                         Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Outline}"/>
+            </StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="Once" Content="Once" Foreground="{DynamicResource Ink}"/>
+            <RadioButton x:Name="Daily" Content="Daily" Foreground="{DynamicResource Ink}" Margin="24,0"/>
+            <RadioButton x:Name="Weekly" Content="Weekly" Foreground="{DynamicResource Ink}"/>
+        </StackPanel>
+        <TextBlock x:Name="Hint" TextWrapping="Wrap" Margin="0,16,0,4" Foreground="{DynamicResource Secondary}"/>
+        <DockPanel Margin="-6,8,-6,0">
+            <Button x:Name="Remove" Style="{StaticResource QuietButton}" Content="Remove" Click="Clear"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Content="Save" IsDefault="True"
+                    FontWeight="SemiBold" Foreground="{DynamicResource Focus}" Click="Save"/>
+            <Button HorizontalAlignment="Right" Style="{StaticResource QuietButton}" Content="Cancel" IsCancel="True"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

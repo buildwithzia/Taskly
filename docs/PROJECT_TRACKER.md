@@ -1,7 +1,26 @@
 # Taskly project tracker
 
-**Phase 02 complete · 31 December 2026**  
-Phase 03 has not started. The current build is framework-dependent.
+**Phase 03 · Taskly v1.1.0 · 31 December 2026**
+
+## Phase 03 verification
+
+The single-file EXE, self-contained folder and framework-dependent builds are in [artifacts/release](../artifacts/release). All three passed two temporary-profile launches, SQLite, transfer, restart and shutdown checks. The previous release is retained separately. All 484 entries in the local checksum manifest were rechecked.
+
+| Check | Observed result |
+| --- | --- |
+| Debug and Release | Zero warnings and errors |
+| Core and persistence | 107 checks passed, including v1/v2 migrations, blocked migration snapshot, old JSON, preference defaults, missed reminders, duplicate suppression, all three snoozes and cancellation |
+| WPF | 49 checks passed, including theme, settings backup, notification and sound preferences, reminder editor, scheduled indicator and binding diagnostics |
+| Scale | 10 checks passed through 50,000 tasks. [Performance report](PERFORMANCE_REPORT.md) |
+| Published single-file EXE | A unique value under the actual user Run key was written, read back with quoted path and startup flag, and removed. The second launch used the startup flag and persisted tray and minimized preferences. |
+| Windows notifications | Windows history contained one silent overdue toast with all action payloads. Programmatic action handlers snoozed, rejected a stale command and completed a task. |
+| Tray | The test invoked Open Taskly, closed to the tray and invoked Exit. The process exited successfully. A separate second-instance activation test also passed. |
+
+Physical clicks on Windows notification buttons, sound, a real sign-in, suspend/resume and clean-machine installation remain unverified. File replacement and restore are tested at the storage layer. Native file-picker interaction remains manual. The settings screenshot uses an isolated test profile with startup registration disabled.
+
+[Release notes](RELEASE_NOTES.md) · [Quick start](USER_GUIDE.md) · [Database](DATABASE.md)
+
+## Phase 02 archive · 31 December 2026
 
 ## Delivered
 
@@ -46,7 +65,7 @@ The client-area PNGs are WPF RenderTargetBitmap captures at 96 DPI from the runn
 
 [Phase 01 light](screenshots/light.png) · [Phase 01 dark](screenshots/dark.png) · [First launch](screenshots/phase02/first-launch.png) · [Light](screenshots/phase02/light.png) · [Dark](screenshots/phase02/dark.png) · [Sidebar](screenshots/phase02/sidebar.png) · [Nested](screenshots/phase02/nested.png) · [Search](screenshots/phase02/search.png) · [Completed](screenshots/phase02/completed.png) · [Trash](screenshots/phase02/trash.png)
 
-## Remaining checks and Phase 03
+## Outstanding checks recorded at the end of Phase 02
 
 - Validate actual pointer dragging, near-edge scrolling, drop cues, Escape during a native drag, physical shortcuts, IME composition, screen readers, reduced motion and multi-monitor disconnection. Move logic and keyboard handler checks passed. Real device coverage remains open.
 - Search and data models are resident in memory. Only document visuals are virtualized. Profile larger, deeply nested and multilingual workloads.

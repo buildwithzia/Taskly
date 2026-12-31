@@ -50,9 +50,11 @@ public partial class App : Application
                 MessageBox.Show("Taskly encountered an unexpected error. Check the current document and backup before continuing. Recent changes may be unsaved.",
                     "Taskly", MessageBoxButton.OK, MessageBoxImage.Error);
             };
-            if (temp >= 0 && e.Args.Contains("--probe"))
+            bool desktopCheck = temp >= 0 && e.Args.Contains("--probe") && e.Args.Contains("--check-desktop");
+            if (!desktopCheck && temp >= 0 && e.Args.Contains("--probe"))
                 window.EnableProbe(store, model, e.Args);
-            window.Show();
+            window.StartDesktop(temp < 0, e.Args.Contains("--startup"), e.Args.Contains("-ToastActivated"));
+            if (desktopCheck) window.CheckDesktop(e.Args.Contains("--startup"));
         }
         catch (Exception error)
         {

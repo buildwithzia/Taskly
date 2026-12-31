@@ -7,7 +7,8 @@ public enum Kind { List, Heading, Task }
 // Immutable values can safely cross from the dispatcher to the SQLite writer.
 public sealed record Entry(Guid Id, Kind Kind, string Text, long Order, DateTime Created,
     DateTime Updated, Guid? ListId = null, Guid? CategoryId = null, Guid? ParentId = null,
-    bool Inbox = false, bool Collapsed = false, DateTime? Completed = null, DateTime? Deleted = null)
+    bool Inbox = false, bool Collapsed = false, DateTime? Completed = null, DateTime? Deleted = null,
+    Reminder? Reminder = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public Guid? Owner => ParentId ?? CategoryId ?? ListId;
@@ -21,7 +22,9 @@ public sealed record Entry(Guid Id, Kind Kind, string Text, long Order, DateTime
 
 public sealed record Preferences(Guid Current, bool Dark = false, bool Sidebar = false,
     bool ShowCompleted = true, double Width = 1000, double Height = 800,
-    double? Left = null, double? Top = null, bool Maximized = false);
+    double? Left = null, double? Top = null, bool Maximized = false,
+    bool Notifications = true, bool Sound = true, bool Background = false,
+    bool StartMinimized = false);
 
 public sealed record Workspace(IReadOnlyList<Entry> Entries, Preferences Settings);
 
@@ -31,6 +34,9 @@ public abstract partial class DocumentEntry(Entry value) : ObservableObject
     public Guid Id => Value.Id;
     public string Text => Value.Text;
     public bool Collapsed => Value.Collapsed;
+    public bool Scheduled => Value.Reminder?.Due != null;
+    public string ReminderHint => Value.Reminder?.Due is DateTime due
+        ? $"{due.ToLocalTime():g} · {Value.Reminder.Repeat}" : "Set reminder";
     public bool IsComplete => Value.Completed != null;
     public string FoldIcon => Collapsed ? "›" : "⌄";
     [ObservableProperty] private bool _hasChildren;
@@ -40,6 +46,11 @@ public abstract partial class DocumentEntry(Entry value) : ObservableObject
     {
         var old = Value;
         Value = value;
+        if (old.Reminder != value.Reminder)
+        {
+            OnPropertyChanged(nameof(Scheduled));
+            OnPropertyChanged(nameof(ReminderHint));
+        }
         if (old.Text != value.Text) OnPropertyChanged(nameof(Text));
         if (old.Completed != value.Completed) OnPropertyChanged(nameof(IsComplete));
         if (old.Collapsed != value.Collapsed)

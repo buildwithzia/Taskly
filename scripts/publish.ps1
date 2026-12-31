@@ -16,7 +16,7 @@ function Invoke-TasklyDotNet([string[]]$Arguments) {
 Push-Location -LiteralPath $root
 try {
     $project='src/Taskly/Taskly.csproj'
-    $tests='tests/Taskly.Tests/bin/Release/net10.0-windows/Taskly.Tests.dll'
+    $tests='tests/Taskly.Tests/bin/Release/net10.0-windows10.0.19041.0/Taskly.Tests.dll'
     Invoke-TasklyDotNet @('restore','Taskly.slnx')
     foreach ($config in 'Debug','Release') {
         Invoke-TasklyDotNet @('build','Taskly.slnx','-c',$config,'--no-restore')
@@ -26,7 +26,8 @@ try {
     $artifacts=[IO.Directory]::CreateDirectory((Join-Path $root 'artifacts')).FullName
     $staging=[IO.Directory]::CreateDirectory((Join-Path $artifacts ('publish-'+[guid]::NewGuid().ToString('N')))).FullName
     $release=Join-Path $artifacts 'release'
-    $base='Taskly-1.0.0'
+    $version=([xml](Get-Content -Raw -LiteralPath $project)).Project.PropertyGroup.Version
+    $base="Taskly-$version"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     foreach ($flavor in 'win-x64','win-x64-folder','framework-dependent') {
         $name="$base-$flavor"
@@ -39,7 +40,7 @@ try {
             '-p:PublishTrimmed=false','-p:DebugSymbols=false','-p:DebugType=None')
         Invoke-TasklyDotNet $options
         $exe=Get-Item -LiteralPath (Join-Path $out 'Taskly.exe')
-        if ($exe.VersionInfo.ProductVersion -ne '1.0.0' -or !$exe.Length) {throw 'Version or executable check failed'}
+        if ($exe.VersionInfo.ProductVersion -ne $version -or !$exe.Length) {throw 'Version or executable check failed'}
         $files=@(Get-ChildItem -LiteralPath $out -Recurse -Force -File)
         if ($single -and $files.Count -ne 1) {throw 'Unexpected single-file output'}
         if (!$single -and !(Test-Path -LiteralPath "$out\e_sqlite3.dll")) {throw 'Missing SQLite native library'}

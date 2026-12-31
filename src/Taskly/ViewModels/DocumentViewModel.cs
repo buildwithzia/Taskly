@@ -17,7 +17,7 @@ public sealed partial class AddTaskRow(Category category) : ObservableObject
 public sealed record AddCategoryRow;
 public sealed record Result(DocumentEntry Item, string Context, string Query = "");
 public enum Placement { Before, After, Inside }
-public enum PanelMode { None, Search, Completed, Trash }
+public enum PanelMode { None, Search, Completed, Trash, Settings }
 
 internal sealed class DocumentRows : ObservableCollection<object>
 {
@@ -64,7 +64,10 @@ public sealed partial class DocumentViewModel : ObservableObject
         Settings = workspace.Settings;
         _items = workspace.Entries.ToDictionary(x => x.Id, DocumentEntry.Wrap);
         foreach (var item in _items.Values)
+        {
             if (item.Value.Deleted == null) Group(item.Value.Owner).Add(item);
+            if (item.Value.Reminder?.Due is DateTime due && Active(item)) _scheduled.Add((due, item.Id));
+        }
         foreach (var group in _children.Values) group.Sort(ByOrder);
         Refresh();
     }
@@ -174,6 +177,12 @@ public sealed partial class DocumentViewModel : ObservableObject
         {
             var previous = _items.GetValueOrDefault(id);
             var old = previous?.Value;
+            if (old?.Reminder != value?.Reminder)
+            {
+                if (old?.Reminder?.Due is DateTime prior) _scheduled.Remove((prior, id));
+                if (value?.Reminder?.Due is DateTime next) _scheduled.Add((next, id));
+                ReminderChanged?.Invoke(id, old?.Reminder, value?.Reminder);
+            }
             if (old == null || value == null || old.Owner != value.Owner || old.Order != value.Order ||
                 old.Deleted != value.Deleted || old.Collapsed != value.Collapsed ||
                 (!Settings.ShowCompleted && old.Completed != value.Completed)) layout = true;
@@ -234,7 +243,7 @@ public sealed partial class DocumentViewModel : ObservableObject
     public void Toggle(TaskItem task)
     {
         var now = DateTime.UtcNow;
-        Commit(new() { [task.Id] = task.Value with { Completed = task.IsComplete ? null : now, Updated = now } });
+        Commit(new() { [task.Id] = task.Value with { Completed = task.IsComplete ? null : now, Reminder = null, Updated = now } });
     }
 
     public void Fold(DocumentEntry entry)

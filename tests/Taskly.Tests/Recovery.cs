@@ -62,7 +62,7 @@ internal static partial class Program
         var text = File.ReadAllText(json);
         var node = JsonNode.Parse(text)!;
         var invalid = new List<string>{"{", "null",text.Replace("\"FormatVersion\":1","\"FormatVersion\":7"),
-            text.Replace("\"SchemaVersion\":2","\"SchemaVersion\":99"),
+            text.Replace("\"SchemaVersion\":3","\"SchemaVersion\":99"),
             text.Replace("\"FormatVersion\":1","\"FormatVersion\":1,\"FormatVersion\":1")};
         var rows = node["Data"]!["Entries"]!.AsArray();
         var childNode = rows.First(x => x!["Id"]!.ToString() == child.Id.ToString())!;

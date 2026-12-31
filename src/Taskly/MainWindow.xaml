@@ -123,6 +123,7 @@
                         <ColumnDefinition Width="28"/>
                         <ColumnDefinition Width="35"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="26"/>
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource Grip}" PreviewMouseLeftButtonDown="GripDown" MouseMove="GripMove"
                         ToolTip="Drag to move" AutomationProperties.Name="Drag to move">
@@ -136,6 +137,35 @@
                               AutomationProperties.Name="{Binding Text}" IsChecked="{Binding IsComplete,Mode=OneWay}" Click="Complete"/>
                     <TextBox Grid.Column="2" Style="{StaticResource TaskEditor}" Text="{Binding Text, Mode=OneWay}" GotKeyboardFocus="OnEditorFocus" TextChanged="OnTyping" LostKeyboardFocus="OnEditorBlur" IsUndoEnabled="False" ContextMenu="{StaticResource RowActions}" x:Name="Input"
                              AutomationProperties.Name="Task description"/>
+                    <Button Grid.Column="3" Height="28" Width="26" VerticalAlignment="Top" Padding="0"
+                            ToolTip="{Binding ReminderHint}" AutomationProperties.Name="Task reminder" Click="EditReminder">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource QuietButton}">
+                                <Setter Property="Opacity" Value="0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Scheduled}" Value="True">
+                                        <Setter Property="Opacity" Value=".8"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Focus}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter Property="Opacity" Value="1"/>
+                                    </DataTrigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsComplete}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Text, ElementName=Input}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Width="18" Height="18" StrokeThickness="1.45" StrokeLineJoin="Round"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              Data="M9,1 V3 M4,8 A5,5 0 0 1 14,8 Q14,11 16,13 H2 Q4,11 4,8 Z M7,15 A2,2 0 0 0 11,15"/>
+                    </Button>
                     <TextBlock Grid.Column="2" Text="Add a task" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"
                                FontSize="18.25" Margin="0,2,0,0" x:Name="Hint" Visibility="Collapsed"/>
                 </Grid>
@@ -192,6 +222,10 @@
             <StackPanel DockPanel.Dock="Bottom" Margin="12,10,12,24">
                 <Button Style="{StaticResource QuietButton}" Content="Completed" Click="OpenCompleted"/>
                 <Button Style="{StaticResource QuietButton}" Content="Trash" Click="OpenTrash"/>
+                <Button x:Name="Gear" Style="{StaticResource QuietButton}" Click="OpenSettings" Margin="0,8,0,0"
+                        ToolTip="Settings" AutomationProperties.Name="Settings" Width="32" Height="32">
+                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE713;"/>
+                </Button>
             </StackPanel>
             <ListBox x:Name="Pages" ItemsSource="{Binding Lists}" Background="Transparent" BorderThickness="0"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="7,0" Foreground="{DynamicResource Ink}"
@@ -257,8 +291,12 @@
                 <Path Width="18" Height="18" StrokeThickness="1.4" Data="M2,3 H16 V15 H2 Z M7,3 V15"
                       StrokeLineJoin="Round" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
             </Button>
-            <DockPanel x:Name="Panel" LastChildFill="True" Visibility="Collapsed" Background="{DynamicResource Paper}">
-                <StackPanel DockPanel.Dock="Top" Margin="44,24,32,18">
+            <Grid x:Name="Panel" Visibility="Collapsed" Background="{DynamicResource Paper}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <StackPanel Margin="44,24,32,18">
                     <DockPanel>
                         <Button Content="Close" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Click="ClosePanel"/>
                         <Button Content="Empty Trash" x:Name="EmptyTrash" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Click="Purge"/>
@@ -270,7 +308,9 @@
                         <CheckBox x:Name="AllLists" Content="All lists" Click="Find" Margin="0,10,0,0" Foreground="{DynamicResource Secondary}"/>
                     </StackPanel>
                 </StackPanel>
-                <Grid>
+                <ContentControl Grid.Row="1" x:Name="PreferencesHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"/>
+                <Grid Grid.Row="1" x:Name="ResultsPanel">
                     <TextBlock x:Name="NoResults" Margin="44,12" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
                     <ListBox x:Name="Results" Margin="38,0,28,24" ItemContainerStyle="{StaticResource FlatItem}"
                              AutomationProperties.Name="Results" Background="Transparent" Foreground="{DynamicResource Ink}"
@@ -300,7 +340,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </Grid>
-            </DockPanel>
+            </Grid>
             <Border x:Name="Notice" Visibility="Collapsed" Background="{DynamicResource Selection}" CornerRadius="6"
                     HorizontalAlignment="Center" VerticalAlignment="Bottom" Padding="10,4" Margin="8,8,8,18">
                 <DockPanel>

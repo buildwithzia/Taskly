@@ -26,6 +26,7 @@ internal static partial class Program
             else
             {
                 Core().GetAwaiter().GetResult();
+                Reminders().GetAwaiter().GetResult();
                 Failure().GetAwaiter().GetResult();
                 Recovery().GetAwaiter().GetResult();
                 foreach (var size in new[] { 100, 1000, 10000 }) Measure(size);
@@ -186,7 +187,7 @@ internal static partial class Program
         var vm = new DocumentViewModel(loaded, queue);
         var item = Add<TaskItem>(vm, "v1 data", vm.Inbox);
         await queue.FlushAsync();
-        using (var db = Open(file)) Sql(db, "ALTER TABLE tasks DROP COLUMN collapsed; ALTER TABLE categories DROP COLUMN collapsed; PRAGMA user_version=1");
+        using (var db = Open(file)) Sql(db, "ALTER TABLE tasks DROP COLUMN reminder; ALTER TABLE tasks DROP COLUMN collapsed; ALTER TABLE categories DROP COLUMN collapsed; PRAGMA user_version=1");
         Assert(store.Load().Entries.Any(x => x.Text == "v1 data" && !x.Collapsed), "migration retains v1 rows");
         var migrated = Directory.GetFiles(store.BackupDirectory, "Taskly-Migration-*.db").Single();
         Assert(TaskStore.ReadBackup(migrated).Entries.Any(x => x.Text == "v1 data"), "verified v1 backup precedes migration");

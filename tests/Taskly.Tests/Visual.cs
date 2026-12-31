@@ -10,6 +10,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Taskly;
 using Taskly.Models;
+using Taskly.Controls;
 using Taskly.Services;
 using Taskly.ViewModels;
 using static SampleData;
@@ -221,6 +222,43 @@ internal static partial class Program
         foreach (var b in grips.Where(b => VisualTreeHelper.GetParent(b) is Grid { IsMouseOver: true }))
             Assert(b.Opacity > 0 && b.Child.RenderSize.Width > 0, "six-dot handle on hovered row");
         Assert(window.Sidebar.IsVisible, "Ctrl+B");
+        Click(window.Gear);
+        await Capture("settings");
+        var settings = (SettingsPage)window.PreferencesHost.Content;
+        Assert(settings.IsVisible && settings.VersionLabel.Text == "Taskly v" +
+            typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion, "settings version");
+        Click(Visuals<Button>(settings).Single(b => Equals(b.Content, "Create backup")));
+        for (var attempt = 0; !settings.IsEnabled && attempt < 50; attempt++) await Wait(100);
+        Assert(settings.IsEnabled && Directory.GetFiles(store.BackupDirectory, "Taskly-Backup-*.db").Length == 1,
+            "settings creates a verified backup");
+        window.Notice.Visibility = Visibility.Collapsed;
+        Click(settings.Sound);
+        Click(settings.Dark);
+        Click(settings.Notifications);
+        Click(settings.BackgroundMode);
+        await saves.FlushAsync();
+        Assert(store.Load().Settings is { Dark: true, Notifications: false, Background: true, Sound: false } && !settings.Sound.IsEnabled,
+            "settings auto-save and sound dependency");
+        await Capture("settings-dark");
+        Click(settings.Light);
+        Click(settings.Notifications);
+        Click(settings.Sound);
+        Click(settings.BackgroundMode);
+        await Press(Key.Escape);
+        var bell = Visuals<Button>(window.Document).Single(b => b.DataContext == first && Equals(b.ToolTip, "Set reminder"));
+        _ = window.Dispatcher.InvokeAsync(() =>
+        {
+            var dialog = window.OwnedWindows.OfType<ReminderDialog>().Single();
+            dialog.Day.SelectedDate = DateTime.Today.AddDays(1);
+            dialog.Clock.Text = "09:15";
+            Click(dialog.Weekly);
+            Click(Visuals<Button>(dialog).Single(b => Equals(b.Content, "Save")));
+        }, DispatcherPriority.ApplicationIdle);
+        Click(bell);
+        await Wait();
+        Assert(first.Scheduled && first.Value.Reminder?.Repeat == Frequency.Weekly && bell.Opacity > 0,
+            "bell opens editor, saves weekly reminder and remains visible");
+        document.SetReminder(first, null);
         await Press(Key.B, ctrl);
         document.Move(tasks[1], first, Placement.Inside);
         document.Move(tasks[2], tasks[1], Placement.Inside);

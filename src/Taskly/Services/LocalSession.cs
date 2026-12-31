@@ -20,14 +20,10 @@ internal sealed class LocalSession : IDisposable
         if (!first) _activate.Set();
     }
 
-    public void Listen(Window window)
+    public void Listen(MainWindow window)
     {
         _listener = ThreadPool.RegisterWaitForSingleObject(_activate, (_, _) =>
-            window.Dispatcher.InvokeAsync(() =>
-            {
-                if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-                window.Activate();
-            }, DispatcherPriority.Normal), null, Timeout.Infinite, false);
+            window.Dispatcher.InvokeAsync(window.OpenTaskly, DispatcherPriority.Normal), null, Timeout.Infinite, false);
     }
 
     public void Dispose()

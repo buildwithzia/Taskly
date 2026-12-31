@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$Exe)
 $ErrorActionPreference='Stop'
 $path=(Resolve-Path -LiteralPath $Exe).Path
-$test='tests/Taskly.Tests/bin/Release/net10.0-windows/Taskly.Tests.dll'
+$test='tests/Taskly.Tests/bin/Release/net10.0-windows10.0.19041.0/Taskly.Tests.dll'
 $cases = @('visible','minimized','large','empty')
 $samples=foreach ($slot in 0..3) {
     $case=$cases[$slot]

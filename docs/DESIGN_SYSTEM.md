@@ -56,6 +56,12 @@ Start in light mode. Replace the palette dictionary on theme change. Resolve col
 - Show an Undo notice for five seconds after ordinary deletion. Dismiss it when another edit begins. A save failure takes precedence and keeps Retry visible until recovery.
 - See the [current WPF captures](../README.md) and [keyboard guide](../README.md#keyboard-shortcuts).
 
+## Phase 03 · Settings and task reminders
+
+- Use a single gear below Trash. [Settings](screenshots/phase03/settings.png) shares the document panel, sidebar, typography, existing brushes and Escape behavior.
+- Reserve a small area at the right of each task for the bell. Show it on hover and keyboard focus. Keep the green outline visible when scheduled. Completed rows have no bell.
+- Keep reminder editing in a compact owner-centered dialog. Windows handles notifications and the tray menu.
+
 ## Phase 03 · Files and recovery
 
 - Keep the five file actions together inside the existing right-aligned [document menu](screenshots/phase03/backup-export.png). Allow scrolling within the work area. Use native Windows file dialogs.

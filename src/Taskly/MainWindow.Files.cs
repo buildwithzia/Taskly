@@ -36,9 +36,13 @@ public partial class MainWindow
 
     private void LoadDocument(Workspace workspace)
     {
+        _document.ReminderChanged -= ReminderChanged;
+        _pendingAlerts.Clear();
         _document.HistoryChanged -= DismissUndo;
         _document = new DocumentViewModel(workspace, _save);
         _document.HistoryChanged += DismissUndo;
+        _document.ReminderChanged += ReminderChanged;
+        ConfigureTray();
         _syncing = true;
         DataContext = _document;
         _syncing = false;
@@ -141,6 +145,7 @@ public partial class MainWindow
         {
             surface.IsEnabled = true;
             _transferring = false;
+            Arm();
         }
     }
 }

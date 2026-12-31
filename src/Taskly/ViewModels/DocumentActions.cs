@@ -109,6 +109,7 @@ public sealed partial class DocumentViewModel
             changes[id] = row with
             {
                 Id = id,
+                Reminder = null,
                 Created = now,
                 Updated = now,
                 Order = node == source ? order : row.Order,
@@ -128,7 +129,7 @@ public sealed partial class DocumentViewModel
         var now = DateTime.UtcNow;
         var changes = new Dictionary<Guid, Entry?>
         {
-            [item.Id] = item.Value with { Deleted = now, Updated = now }
+            [item.Id] = item.Value with { Deleted = now, Reminder = null, Updated = now }
         };
         var current = Settings.Current;
         if (item is Category && preserveTasks)
@@ -140,6 +141,12 @@ public sealed partial class DocumentViewModel
                 Relocate(changes, task, inbox.Id, null, order);
                 order += Step;
             }
+        }
+        else
+        {
+            foreach (var child in Tree(item, false).Skip(1))
+                if (child.Value.Reminder != null)
+                    changes[child.Id] = child.Value with { Reminder = null, Updated = now };
         }
         if (item.Id == current)
         {

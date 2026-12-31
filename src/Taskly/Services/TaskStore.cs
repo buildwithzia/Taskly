@@ -7,7 +7,7 @@ namespace Taskly.Services;
 
 public sealed partial class TaskStore(string path)
 {
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 3;
     public static string DefaultPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Taskly", "Data", "taskly.db");
 
@@ -91,6 +91,14 @@ public sealed partial class TaskStore(string path)
                 """);
             migration.ExecuteNonQuery();
         }
+        if (version < 3)
+        {
+            using var migration = Command(tx, """
+                ALTER TABLE tasks ADD COLUMN reminder TEXT;
+                PRAGMA user_version=3;
+                """);
+            migration.ExecuteNonQuery();
+        }
         if (version == 0)
         {
             var page = Entry.New(Kind.List, "To-do list", 0);
@@ -110,13 +118,14 @@ public sealed partial class TaskStore(string path)
         using var foreign = Command(tx, "PRAGMA foreign_key_check");
         if (foreign.ExecuteScalar() != null) throw new InvalidDataException("Broken links in Taskly data.");
 
+        var reminder = version < 3 ? "NULL" : "reminder";
         var fold = version == 1 ? "0" : "collapsed";
         using var query = Command(tx, $"""
-            SELECT 0,id,title,sort_order,created_utc,updated_utc,deleted_utc,NULL,NULL,NULL,0,0,NULL FROM lists
+            SELECT 0,id,title,sort_order,created_utc,updated_utc,deleted_utc,NULL,NULL,NULL,0,0,NULL,NULL FROM lists
             UNION ALL
-            SELECT 1,id,title,sort_order,created_utc,updated_utc,deleted_utc,list_id,NULL,NULL,inbox,{fold},NULL FROM categories
+            SELECT 1,id,title,sort_order,created_utc,updated_utc,deleted_utc,list_id,NULL,NULL,inbox,{fold},NULL,NULL FROM categories
             UNION ALL
-            SELECT 2,id,text,sort_order,created_utc,updated_utc,deleted_utc,NULL,category_id,parent_id,0,{fold},completed_utc FROM tasks
+            SELECT 2,id,text,sort_order,created_utc,updated_utc,deleted_utc,NULL,category_id,parent_id,0,{fold},completed_utc,{reminder} FROM tasks
             """);
         var entries = new List<Entry>();
         using (var r = query.ExecuteReader())
@@ -126,7 +135,8 @@ public sealed partial class TaskStore(string path)
             while (r.Read())
                 entries.Add(new(r.GetGuid(1), (Kind)r.GetInt32(0), r.GetString(2), r.GetInt64(3),
                     Time(4)!.Value, Time(5)!.Value, Id(7), Id(8), Id(9), r.GetBoolean(10), r.GetBoolean(11),
-                    Time(12), Time(6)));
+                    Time(12), Time(6), r.IsDBNull(13) ? null :
+                        JsonSerializer.Deserialize<Reminder>(r.GetString(13)) ?? throw new InvalidDataException("Invalid reminder.")));
         }
         Validate(entries, preferences);
         return new(entries, preferences);
@@ -166,7 +176,7 @@ public sealed partial class TaskStore(string path)
                     {
                         Kind.List => ("lists", "title", ""),
                         Kind.Heading => ("categories", "title", ",list_id,inbox,collapsed"),
-                        _ => ("tasks", "text", ",category_id,parent_id,completed_utc,collapsed")
+                        _ => ("tasks", "text", ",category_id,parent_id,completed_utc,collapsed,reminder")
                     };
                     var columns = $"id,{title},sort_order,created_utc,updated_utc,deleted_utc{extra}".Split(',');
                     var parameters = columns.Select(c => "$" + c).ToArray();
@@ -194,6 +204,7 @@ public sealed partial class TaskStore(string path)
                     p[7].Value = (object?)row.ParentId ?? DBNull.Value;
                     p[8].Value = (object?)row.Completed ?? DBNull.Value;
                     p[9].Value = row.Collapsed;
+                    p[10].Value = row.Reminder == null ? DBNull.Value : JsonSerializer.Serialize(row.Reminder);
                 }
                 cmd.ExecuteNonQuery();
             }
